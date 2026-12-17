@@ -243,12 +243,9 @@
 .workshop .link {
   min-height: 38px;
 }
-.workshop select {
-  margin-top: 6px;
-}
 .pet-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr;
   background: #f3ead7;
   border-radius: 14px;
   padding: 4px;
@@ -266,68 +263,19 @@
     0 2px var(--edge);
   color: var(--ink);
 }
-.portrait-picker {
+.prompt-guide {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 10px;
-  min-height: 164px;
-  border: 2px dashed #93b672;
-  background-color: #f4fadd;
-  background-image:
-    linear-gradient(#98bd641e 1px, transparent 1px),
-    linear-gradient(90deg, #98bd641e 1px, transparent 1px);
-  background-size: 16px 16px;
-  color: #4b6f36;
-  border-radius: 16px;
+  align-items: flex-start;
   padding: 12px;
+  border: 2px dashed #b1ce94;
+  border-radius: 14px;
+  background: #f4fadd;
 }
-.portrait-picker .sprite {
-  width: 116px;
+.prompt-guide p {
+  color: #456334;
 }
 .workshop .file input {
   margin: 0;
   height: 100%;
-}
-.portrait-options,
-.bg-switch {
-  font-size: 14px;
-  gap: 6px;
-}
-.portrait-options b {
-  margin-right: auto;
-  white-space: nowrap;
-}
-.portrait-options .chip {
-  padding: 8px;
-  font-size: 13px;
-}
-.bg-switch {
-  min-height: 32px;
-}
-.bg-switch span {
-  border: 2px solid var(--edge);
-  background: white;
-  border-radius: 7px;
-  width: 23px;
-  height: 23px;
-  display: grid;
-  place-content: center;
-}
-.bg-switch[aria-pressed='true'] span {
-  background: #acdf7c;
-}
-.phrase {
-  display: block;
-  margin-top: 10px;
-}
-@media (max-width: 355px) {
-  .portrait-options .chip {
-    padding: 8px 4px;
-    font-size: 12px;
-  }
-  .pet-tabs button {
-    font-size: 13px;
-  }
 }

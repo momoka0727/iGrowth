@@ -1,33 +1,14 @@
-import { useMemo, useState } from 'react'
-import { Check, Copy, FileUp, ImagePlus, Sparkles } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { Check, Copy, FileUp } from 'lucide-react'
 import { readText } from '@/lib/files'
-import { makePrompt, petSchema, starter, type Pet, type PromptMode } from '@/lib/pets'
-import { portraitSprite, readPortrait } from '@/lib/portrait'
+import { makePrompt, petSchema, type Pet, type PromptMode } from '@/lib/pets'
 import { change, waitForWrites } from '@/lib/store'
-import { Sprite } from './art'
+import { Pixel, Sprite } from './art'
 import { Dialog } from './dialog'
 
-const tabs = ['图片生成', '生成提示词', '导入 JSON'] as const
-type Save = (pet: Pet) => void
-
 export function AddPartner({ close }: { close: () => void }) {
-  const [tab, select] = useState<(typeof tabs)[number]>('图片生成')
-  const [mode, setMode] = useState<PromptMode>('image')
-  const [image, setImage] = useState<ImageData>()
-  const [reading, setReading] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [remove, setRemove] = useState(true)
-  const [size, setSize] = useState<24 | 32 | 48>(32)
-  const [profile, setProfile] = useState({
-    name: '小芽',
-    idle: starter.idle,
-    happy: starter.happy,
-    focus: starter.focus,
-  })
-  const sprite = useMemo(() => image && portraitSprite(image, size, remove), [image, size, remove])
-  const draft = { ...starter, ...profile, sprite }
-  const result = petSchema.safeParse(draft)
-  const ready = !reading && sprite && result.success ? result.data : undefined
   async function save(pet: Pet) {
     if (saving) return
     setSaving(true)
@@ -41,107 +22,17 @@ export function AddPartner({ close }: { close: () => void }) {
     <Dialog title="添加伙伴" close={close} locked={saving}>
       <div className="stack workshop" inert={saving}>
         <div className="pet-tabs">
-          {tabs.map((t) => (
-            <button key={t} aria-pressed={tab === t} onClick={() => select(t)}>
-              {t}
-            </button>
-          ))}
+          <button aria-pressed={!importing} onClick={() => setImporting(false)}>
+            获取提示词
+          </button>
+          <button aria-pressed={importing} onClick={() => setImporting(true)}>
+            导入 JSON
+          </button>
         </div>
-        <div hidden={tab !== '图片生成'}>
-          <div className="stack">
-            <PortraitPicker
-              preview={sprite ? draft : undefined}
-              onLoad={setImage}
-              busy={reading}
-              reading={setReading}
-              selected={!!image}
-            />
-            {image && (
-              <>
-                <div className="row portrait-options">
-                  <b>像素尺寸</b>
-                  {([24, 32, 48] as const).map((n) => (
-                    <button
-                      key={n}
-                      className="chip"
-                      aria-pressed={size === n}
-                      onClick={() => setSize(n)}
-                    >
-                      {n}×{n}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  className="row bg-switch"
-                  aria-pressed={remove}
-                  onClick={() => setRemove(!remove)}
-                >
-                  去除纯色背景 <span>{remove && <Check size={16} />}</span>
-                </button>
-                {!sprite && (
-                  <p role="alert">
-                    没有识别到可见像素，请{remove ? '关闭去背景或' : ''}换一张图片。
-                  </p>
-                )}
-                <label>
-                  伙伴昵称
-                  <input
-                    value={profile.name}
-                    maxLength={12}
-                    onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                  />
-                </label>
-                <details>
-                  <summary>自定义伙伴台词</summary>
-                  {(
-                    [
-                      ['idle', '日常问候'],
-                      ['happy', '完成任务'],
-                      ['focus', '专注陪伴'],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <label className="phrase" key={key}>
-                      {label}
-                      <input
-                        value={profile[key]}
-                        maxLength={22}
-                        onChange={(e) => setProfile({ ...profile, [key]: e.target.value })}
-                      />
-                    </label>
-                  ))}
-                </details>
-                {!result.success && <p role="alert">昵称和三句台词都不能为空。</p>}
-                <button
-                  className="btn yellow"
-                  disabled={!ready}
-                  onClick={() => ready && save(ready)}
-                >
-                  添加并切换
-                </button>
-                <button
-                  className="link"
-                  disabled={!ready}
-                  onClick={() => {
-                    setMode('image')
-                    select('生成提示词')
-                  }}
-                >
-                  <Sparkles size={16} />
-                  用这张图生成动画提示词
-                </button>
-              </>
-            )}
-          </div>
+        <div hidden={importing}>
+          <PromptBuilder next={() => setImporting(true)} />
         </div>
-        <div hidden={tab !== '生成提示词'}>
-          <PromptBuilder
-            reference={ready}
-            mode={mode}
-            setMode={setMode}
-            next={() => select('导入 JSON')}
-          />
-        </div>
-        <div hidden={tab !== '导入 JSON'}>
+        <div hidden={!importing}>
           <ImportPet save={save} />
         </div>
       </div>
@@ -149,98 +40,48 @@ export function AddPartner({ close }: { close: () => void }) {
   )
 }
 
-function PortraitPicker({
-  preview,
-  selected,
-  onLoad,
-  busy,
-  reading,
-}: {
-  preview?: Pet
-  selected: boolean
-  onLoad: (image: ImageData) => void
-  busy: boolean
-  reading: (value: boolean) => void
-}) {
-  const [error, fail] = useState('')
-  return (
-    <>
-      <label className="portrait-picker file">
-        {preview ? <Sprite pet={preview} /> : <ImagePlus size={36} />}
-        <span>{busy ? '正在读取…' : selected ? '更换图片' : '选择角色图片'}</span>
-        <input
-          type="file"
-          aria-label="选择角色图片"
-          accept="image/png,image/jpeg,image/webp,image/heic,image/heif"
-          disabled={busy}
-          onChange={async (e) => {
-            const file = e.target.files?.[0]
-            e.target.value = ''
-            if (!file) return
-            reading(true)
-            fail('')
-            try {
-              onLoad(await readPortrait(file))
-            } catch (err) {
-              fail(err instanceof Error ? err.message : '图片读取失败，请重试。')
-            } finally {
-              reading(false)
-            }
-          }}
-        />
-      </label>
-      {error && (
-        <p role="alert">
-          {error}
-          {selected && '当前仍在预览上一张图片。'}
-        </p>
-      )}
-      {!selected && (
-        <p>
-          选一张主体清晰、背景透明或纯色的图片（最多 12
-          MB）。图片只在本机处理，保存为带呼吸动效的像素伙伴，不保存原图。
-        </p>
-      )}
-    </>
-  )
-}
-
-function PromptBuilder({
-  reference,
-  mode,
-  setMode,
-  next,
-}: {
-  reference?: Pet
-  mode: PromptMode
-  setMode: (m: PromptMode) => void
-  next: () => void
-}) {
+function PromptBuilder({ next }: { next: () => void }) {
+  const [mode, setMode] = useState<PromptMode>('image')
   const [idea, describe] = useState('')
-  const [copied, copy] = useState('')
+  const [copied, setCopied] = useState('')
   const [failed, fail] = useState(false)
-  const prompt = makePrompt(idea, mode, reference)
+  const preview = useRef<HTMLTextAreaElement>(null)
+  const prompt = makePrompt(idea, mode)
+  const done = copied === prompt
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(prompt)
+      setCopied(prompt)
+      fail(false)
+    } catch {
+      setCopied('')
+      fail(true)
+      const details = preview.current?.closest('details')
+      if (details) details.open = true
+      preview.current?.select()
+    }
+  }
   return (
     <div className="stack">
       <label>
         创作方式
         <select value={mode} onChange={(e) => setMode(e.target.value as PromptMode)}>
-          <option value="image">参考角色图片 · 自定义动画</option>
-          <option value="custom">文字描述 · 自定义动画</option>
+          <option value="image">参考角色图片 · 像素动画</option>
+          <option value="custom">文字描述 · 像素动画</option>
           <option value="template">猫兔模板 · 自定义颜色</option>
         </select>
       </label>
-      {mode === 'image' &&
-        (reference ? (
-          <div className="pet-pick">
-            <Sprite pet={reference} small />
-            <p>提示词含「{reference.name}」的像素点阵和台词，不含原图。也可以在对话中附上原图。</p>
-          </div>
-        ) : (
-          <p>复制后，将提示词和角色图片一起发给 ChatGPT。也可以先在「图片生成」中制作像素草稿。</p>
-        ))}
+      <div className="prompt-guide">
+        <Pixel name="paw" size={24} />
+        <p>
+          {mode === 'image'
+            ? '复制提示词，在 ChatGPT 等支持看图的工具里粘贴，附上角色图片一起发送。'
+            : '复制提示词，粘贴到 ChatGPT 等工具的对话中发送。'}
+          拿到 pet.json 后，回到这里导入。
+        </p>
+      </div>
       <label>
-        外观、性格或动作
+        {mode === 'template' ? '昵称、颜色或性格' : '昵称、性格或动作'}（选填）
         <textarea
           rows={2}
           maxLength={600}
@@ -248,7 +89,7 @@ function PromptBuilder({
           onChange={(e) => describe(e.target.value)}
           placeholder={
             mode === 'image'
-              ? '例如，保留图里的红色发夹，让它轻轻眨眼'
+              ? '例如，叫小杏，保留红色发夹，偶尔眨眨眼'
               : '例如，戴蓝色围巾、说话温柔的小兔'
           }
         />
@@ -256,6 +97,7 @@ function PromptBuilder({
       <details>
         <summary>查看生成提示词</summary>
         <textarea
+          ref={preview}
           aria-label="生成提示词内容"
           readOnly
           value={prompt}
@@ -263,30 +105,19 @@ function PromptBuilder({
           rows={6}
         />
       </details>
-      <button
-        className="btn yellow"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(prompt)
-            copy(prompt)
-            fail(false)
-          } catch {
-            fail(true)
-          }
-        }}
-      >
-        <Copy size={18} />
-        {copied === prompt ? '已复制，发给 ChatGPT 即可' : '复制生成提示词'}
+      {failed && <p role="alert">自动复制失败，请手动复制上面的提示词。</p>}
+      <button className="btn yellow" onClick={copy}>
+        {done ? <Check size={18} /> : <Copy size={18} />}
+        {done ? (mode === 'image' ? '已复制，记得在对话中附图' : '提示词已复制') : '复制生成提示词'}
       </button>
-      {failed && <p role="alert">请展开提示词手动复制。</p>}
       <button className="link" onClick={next}>
-        拿到 pet.json 了，去导入
+        已有 pet.json，去导入
       </button>
     </div>
   )
 }
 
-function ImportPet({ save }: { save: Save }) {
+function ImportPet({ save }: { save: (pet: Pet) => void }) {
   const [source, enter] = useState('')
   const [error, fail] = useState('')
   const pet = useMemo(() => {
@@ -305,6 +136,7 @@ function ImportPet({ save }: { save: Save }) {
   }, [source])
   return (
     <div className="stack">
+      <p>选择生成的 pet.json，或粘贴完整的 JSON 内容。预览伙伴后再确认导入。</p>
       <label className="btn file">
         <FileUp size={19} />
         选择角色文件
@@ -315,6 +147,11 @@ function ImportPet({ save }: { save: Save }) {
             const file = e.target.files?.[0]
             e.target.value = ''
             if (!file) return
+            if (!/\.json$/i.test(file.name) && file.type !== 'application/json') {
+              enter('')
+              fail('这里只能导入 JSON 角色文档。请在生成工具的对话中发送参考图。')
+              return
+            }
             try {
               enter(await readText(file, 128 * 1024))
               fail('')

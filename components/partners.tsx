@@ -66,7 +66,7 @@ export function Partners({ data }: { data: Data }) {
         <p>
           {pets.length === 5
             ? '小屋已满，可先导出再删除一位伙伴。'
-            : '上传图片生成像素伙伴，或导入角色文档。小屋最多住 5 位伙伴。'}
+            : '复制提示词，到 ChatGPT 等工具中附上角色图片，再回来导入 JSON。最多保留 5 位伙伴。'}
         </p>
       </section>
       {modal === 'add' && <AddPartner close={close} />}
