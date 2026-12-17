@@ -1,0 +1,44 @@
+{
+  "name": "igrowth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/offline.mjs",
+    "preview": "wrangler dev",
+    "deploy": "pnpm build && wrangler deploy",
+    "lint": "eslint app components lib tests scripts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "icons": "tsx scripts/icons.ts"
+  },
+  "dependencies": {
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1",
+    "ical.js": "^2.2.1",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.93.0",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.2",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.174.0"
+  }
+}

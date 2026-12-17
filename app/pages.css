@@ -1,0 +1,229 @@
+.expanded {
+  gap: 24px;
+  background: #ffefe7;
+  padding: 24px 28px 30px;
+}
+.focus-pet {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 14px;
+}
+.focus-pet .sprite {
+  width: 125px;
+}
+.expanded .choices {
+  justify-content: center;
+  gap: 12px;
+}
+.expanded .clock {
+  font-size: clamp(34px, 5vw, 52px);
+}
+.expanded select {
+  text-align: center;
+}
+.record {
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+  font-size: 15px;
+}
+.record b,
+.pet-pick b {
+  overflow-wrap: anywhere;
+}
+.record span {
+  white-space: nowrap;
+  color: var(--muted);
+}
+.calendar-page {
+  grid-template-columns: 1fr 1.28fr;
+}
+.calendar-page .timeline {
+  grid-column: auto;
+  grid-row: auto;
+}
+.grid-week,
+.graph {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  align-items: center;
+  row-gap: 6px;
+}
+.grid-week b {
+  font-size: 14px;
+  color: var(--muted);
+  padding-bottom: 6px;
+}
+.grid-week button {
+  height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 14px;
+}
+.grid-week .today {
+  color: #bf5028;
+}
+.grid-week .outside {
+  color: #bfb09f;
+}
+.grid-week .selected {
+  box-shadow: inset 0 0 0 2px var(--edge);
+  background: #ffdc7b;
+  color: var(--ink);
+}
+.grid-week span {
+  display: flex;
+  gap: 2px;
+  height: 7px;
+  align-items: center;
+}
+.grid-week i {
+  width: 6px;
+  height: 6px;
+  background: var(--dot);
+  border-radius: 50%;
+}
+.month .choices {
+  border-top: 2px dashed var(--line);
+  padding-top: 16px;
+}
+.graph {
+  align-items: end;
+  color: var(--muted);
+  font-size: 13px;
+}
+.graph > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.graph i {
+  display: block;
+  width: 58%;
+  max-width: 34px;
+  border-radius: 7px 7px 3px 3px;
+  background: #b4df88;
+  box-shadow: inset 0 0 0 2px #7da85a;
+}
+.graph > div:last-child i {
+  background: #ffcf6b;
+  box-shadow: inset 0 0 0 2px #cc8c42;
+}
+.large {
+  font-size: 28px;
+}
+.habitat {
+  align-items: center;
+}
+.habitat > h2:first-child {
+  align-self: flex-start;
+}
+.pet-scene {
+  width: 100%;
+  height: 232px;
+  border-radius: 14px;
+  background: #ade1ff url('/meadow.png') 62% center/cover;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 30px;
+}
+.pet-scene .sprite {
+  width: 145px;
+}
+.pet-pick {
+  font-size: 14px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  gap: 16px;
+  color: var(--muted);
+  background: #fffdf3;
+  overflow-wrap: anywhere;
+}
+.pet-pick[aria-pressed='true'] {
+  border-color: #87b464;
+  background: #f1fbdf;
+}
+.pet-pick b {
+  margin-right: auto;
+  font-size: 17px;
+  color: var(--ink);
+}
+.pet-pick > span:last-child {
+  color: #507c3f;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.sprite.small {
+  width: 50px;
+  flex: none;
+}
+.sync .row {
+  flex-wrap: wrap;
+}
+.sync .stack {
+  gap: 12px;
+}
+.sync details {
+  border-top: 1.5px dashed var(--line);
+  padding-top: 12px;
+}
+.sync .preview {
+  max-height: 160px;
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+}
+.sync .preview p {
+  font-size: 13px;
+  background: #faf4e9;
+  padding: 8px;
+  border-radius: 10px;
+}
+@media (max-width: 760px) {
+  .calendar-page {
+    grid-template-columns: 1fr;
+  }
+  .expanded {
+    padding: 18px;
+  }
+  .expanded .choices {
+    gap: 7px;
+  }
+  .expanded .chip {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .month {
+    gap: 10px;
+  }
+  .grid-week button {
+    height: 42px;
+  }
+  .grid-week {
+    row-gap: 3px;
+  }
+  .pet-scene {
+    height: 194px;
+  }
+  .pet-scene .sprite {
+    width: 113px;
+  }
+  .graph {
+    font-size: 11px;
+  }
+}
+.milestones {
+  background: #fffae6;
+}
