@@ -9,6 +9,7 @@ import { FocusCard, FocusHistory, Progress, TimerDialog } from '@/components/foc
 import { Partners } from '@/components/partners'
 import { Preferences } from '@/components/preferences'
 import { SyncDialog } from '@/components/sync'
+import { useUpdates } from '@/components/use-updates'
 import { dateLabel, localDay, weekday, clock } from '@/lib/date'
 import { type Data, type Task, remaining, stopTimer, streak, tasksFor } from '@/lib/model'
 import { useJournal, change } from '@/lib/store'
@@ -43,24 +44,9 @@ function Journal({ data, error }: { data: Data; error: string }) {
   const [modal, show] = useState<Modal>(null)
   const [toast, say] = useState('')
   const [cheer, celebrate] = useState(0)
-  const [upgrade, ready] = useState<ServiceWorker>()
   const { timer } = data
+  const updates = useUpdates(!!timer || !!error)
 
-  useEffect(() => {
-    if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return
-    navigator.serviceWorker
-      .register('/sw.js')
-      .then((reg) => {
-        if (reg.waiting) ready(reg.waiting)
-        reg.addEventListener('updatefound', () => {
-          const worker = reg.installing
-          worker?.addEventListener('statechange', () => {
-            if (worker.state === 'installed' && navigator.serviceWorker.controller) ready(worker)
-          })
-        })
-      })
-      .catch(() => say('离线缓存安装失败，请联网刷新重试。'))
-  }, [])
   useEffect(() => {
     const update = () => {
       const t = Date.now()
@@ -152,21 +138,6 @@ function Journal({ data, error }: { data: Data; error: string }) {
           </button>
         </header>
         {error && <p role="alert">{error}</p>}
-        {upgrade && (
-          <button
-            className="link"
-            onClick={() => {
-              navigator.serviceWorker.addEventListener(
-                'controllerchange',
-                () => location.reload(),
-                { once: true },
-              )
-              upgrade.postMessage('activate')
-            }}
-          >
-            新版本可用，点击刷新
-          </button>
-        )}
         {page === '今日' && (
           <>
             <Banner data={data} today={today} cheer={cheer} edit={() => show('goal')} />
@@ -212,7 +183,16 @@ function Journal({ data, error }: { data: Data; error: string }) {
       {(modal === 'stop' || modal === 'options') && (
         <TimerDialog now={now} mode={modal} data={data} close={close} />
       )}
-      {modal === 'settings' && <Preferences data={data} close={close} sync={sync} say={say} />}
+      {modal === 'settings' && (
+        <Preferences
+          data={data}
+          close={close}
+          sync={sync}
+          say={say}
+          updates={updates}
+          saveError={!!error}
+        />
+      )}
       {modal === 'sync' && <SyncDialog data={data} close={close} say={say} />}
       {toast && (
         <div role="status" className="toast">

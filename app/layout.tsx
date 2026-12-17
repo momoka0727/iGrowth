@@ -7,7 +7,13 @@ export const metadata: Metadata = {
   title: 'iGrowth · 成长手账',
   description: '与像素伙伴一起安排每天的任务，记录你的专注和成长。',
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/icon-192.png', apple: '/icon-180.png' },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+      { url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' },
+    ],
+    apple: { url: '/icon-180.png', sizes: '180x180', type: 'image/png' },
+  },
   appleWebApp: { capable: true, title: 'iGrowth', statusBarStyle: 'default' },
 }
 export const viewport: Viewport = {

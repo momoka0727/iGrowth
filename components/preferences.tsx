@@ -1,16 +1,40 @@
 import { useState } from 'react'
-import { CalendarSync, Download, Upload, ChevronRight, Trash2 } from 'lucide-react'
+import { CalendarSync, Download, Upload, ChevronRight, Trash2, RefreshCw } from 'lucide-react'
 import { dataSchema, type Data, clearSamples } from '@/lib/model'
 import { localDay } from '@/lib/date'
 import { download, readText, json } from '@/lib/files'
 import { change } from '@/lib/store'
 import { Confirm, Dialog } from './dialog'
+import type { useUpdates } from './use-updates'
 
 export type SettingsProps = { data: Data; close: () => void; say: (text: string) => void }
-export function Preferences({ data, close, sync, say }: SettingsProps & { sync: () => void }) {
+type Props = SettingsProps & {
+  sync: () => void
+  updates: ReturnType<typeof useUpdates>
+  saveError: boolean
+}
+
+export function Preferences({ data, close, sync, say, updates, saveError }: Props) {
   const [backup, setBackup] = useState<Data>()
   const [error, fail] = useState('')
   const [clear, request] = useState(false)
+  const [importing, setImporting] = useState(false)
+  const pending = saveError
+    ? '请先备份未保存的数据，自动更新已暂停。'
+    : data.timer
+      ? '新版已下载，本次专注结束后自动更新。'
+      : '正在切换到新版本…'
+  const hint = {
+    checking: '正在检查更新…',
+    downloading: '正在下载离线资源…',
+    current: '已是最新版本',
+    offline: '当前离线，联网后自动检查。',
+    error: '更新失败，已保留当前版本。请稍后重试。',
+    unsupported:
+      process.env.NODE_ENV === 'production' ? '当前环境不支持自动更新。' : '开发模式使用热更新。',
+    ready: pending,
+    reload: pending,
+  }
   if (backup)
     return (
       <Confirm
@@ -39,7 +63,7 @@ export function Preferences({ data, close, sync, say }: SettingsProps & { sync: 
       />
     )
   return (
-    <Dialog title="设置" close={close}>
+    <Dialog title="设置" close={close} allowUpdate={!importing}>
       <div className="stack">
         <button className="btn" onClick={sync}>
           <CalendarSync size={20} />
@@ -65,15 +89,24 @@ export function Preferences({ data, close, sync, say }: SettingsProps & { sync: 
             <input
               type="file"
               accept=".json,application/json"
+              onClick={() => setImporting(true)}
+              ref={(input) => {
+                if (!input) return
+                const cancel = () => setImporting(false)
+                input.addEventListener('cancel', cancel)
+                return () => input.removeEventListener('cancel', cancel)
+              }}
               onChange={async (e) => {
                 const file = e.target.files?.[0]
                 e.target.value = ''
-                if (!file) return
                 try {
+                  if (!file) return
                   setBackup(dataSchema.parse(JSON.parse(await readText(file))))
                   fail('')
                 } catch {
                   fail('文件无效、版本不兼容或超过 30 MB。现有数据未更改。')
+                } finally {
+                  setImporting(false)
                 }
               }}
             />
@@ -95,7 +128,23 @@ export function Preferences({ data, close, sync, say }: SettingsProps & { sync: 
             中轻点分享，选择「添加到主屏幕」。电脑或安卓设备可在浏览器菜单中选择安装应用。首次使用请保持联网，等待离线资源缓存完成。
           </p>
         </details>
-        <p>iGrowth · v1.0</p>
+        <section className="update-panel">
+          <div className="row">
+            <b>iGrowth v{process.env.NEXT_PUBLIC_APP_VERSION}</b>
+            <button
+              className="link"
+              onClick={updates.check}
+              disabled={!['current', 'offline', 'error'].includes(updates.status)}
+            >
+              <RefreshCw size={16} />
+              检查更新
+            </button>
+          </div>
+          <p role="status">{hint[updates.status]}</p>
+          {process.env.NEXT_PUBLIC_BUILD_REF && (
+            <small>构建 {process.env.NEXT_PUBLIC_BUILD_REF}</small>
+          )}
+        </section>
       </div>
     </Dialog>
   )

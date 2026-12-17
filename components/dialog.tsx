@@ -6,11 +6,13 @@ export function Dialog({
   close,
   children,
   locked = false,
+  allowUpdate = false,
 }: {
   title: string
   close: () => void
   children: ReactNode
   locked?: boolean
+  allowUpdate?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -21,8 +23,10 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
+      data-allow-update={allowUpdate || undefined}
       aria-label={title}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return
         e.preventDefault()
         if (!locked) close()
       }}

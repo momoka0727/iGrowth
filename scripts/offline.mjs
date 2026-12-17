@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 const paths = (await readdir('out', { recursive: true }))
   .filter(
     (path) =>
-      /\.(?:js|css|woff2?|png|webmanifest|svg|html)$/.test(path) &&
+      /\.(?:js|css|woff2?|png|ico|webmanifest|svg|html)$/.test(path) &&
       !['sw.js', '404.html', '_not-found.html'].includes(path),
   )
   .sort()

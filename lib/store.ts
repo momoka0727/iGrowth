@@ -100,3 +100,13 @@ export function currentData() {
   if (!state.data) throw new Error('存档尚未加载')
   return state.data
 }
+
+export async function waitForWrites() {
+  // A second save can be queued while the first one is committing.
+  let lastWrite
+  do {
+    lastWrite = pending
+    await lastWrite
+  } while (lastWrite !== pending)
+  return state
+}

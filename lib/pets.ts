@@ -65,12 +65,36 @@ export const bunny: Pet = {
   focus: '安静地陪着你～',
 }
 
-export function makePrompt(idea: string, custom: boolean) {
-  return `请为我的 iGrowth 成长手账设计一只原创像素伙伴。${idea.trim() || '请自由设计它的形象和性格。'}
-输出一份可下载的 UTF-8 JSON 文件，文件名为 pet.json。若不能生成文件，仅回复严格 JSON 对象，无 Markdown 或注释。格式示例
-${JSON.stringify(starter)}
-version 固定为数字 1。name 是不超过 12 字的昵称。idle、happy、focus 分别是平时、完成任务、专注时的中文台词，每句不超过 14 字，温暖简短。shape 选择 cat 或 rabbit。coat 是毛色，scarf 是围巾色，颜色用 #RRGGBB。
-${custom ? '另加 sprite 字段，覆盖模板外观，结构为 {"palette":{"A":"#50362D","B":"#FFF0DE"},"frames":[["...AA...","..ABBA..",".ABBBBA.","ABBBBBBA","ABABBABA",".ABBBBA.","..ABBA..","...AA..."]]}。请重新设计成有轮廓、表情和高光的可爱正面全身角色，使用 16×16 至 32×32 的点阵，2 到 4 帧待机和眨眼动画。每帧为等宽字符串数组，所有帧尺寸相同，以点号表示透明，每个颜色仅用单个英文字母或数字表示并在 palette 中定义，别忘记检查行宽和帧高。' : '使用内置像素模板，保持字段与示例一致。'}`
+export type PromptMode = 'image' | 'custom' | 'template'
+function imageBrief(reference?: Pet) {
+  const intro =
+    '以我上传的角色图片为主要参考，生成适用于 iGrowth 成长手账的像素伙伴。先辨认主角的轮廓、头身比、发型或耳朵、脸部表情、服装、配饰与标志性配色。保留最有辨识度的细节，去掉场景、文字、边框和路人，简化成清晰可爱的像素形象。不要擅自改成猫或兔。'
+  if (!reference?.sprite) return intro + '若没有收到角色图片，请先让我上传再继续。'
+  const { version, name, idle, happy, focus, sprite } = reference
+  return `${intro}
+下面是我在本机生成的角色草稿。若未附原图，请直接参考草稿点阵。保留名字和台词，修整轮廓与配色并补充动作。
+${JSON.stringify({ version, name, idle, happy, focus, sprite })}`
+}
+
+export function makePrompt(idea: string, mode: PromptMode, reference?: Pet) {
+  const brief = idea.trim() || '请按形象设计一个有个性、会鼓励我学习的伙伴。'
+  const intro =
+    mode === 'image' ? imageBrief(reference) : '请为我的 iGrowth 成长手账设计一位原创像素伙伴。'
+  const common = `${intro}
+我的要求：${brief}
+交付可下载的 UTF-8 文件 pet.json。若无法生成文件，只输出一个严格的 JSON 对象，不要代码围栏、注释、解释或图片链接。
+version 固定为数字 1。name 是 1 到 12 字的昵称。idle、happy、focus 分别是平时问候、完成任务时庆祝、专注时陪伴的中文台词，各 1 到 18 字，语气要符合角色性格。`
+  if (mode === 'template')
+    return `${common}
+使用内置模板，shape 只能是 cat 或 rabbit。用 #RRGGBB 定义毛色 coat 和围巾颜色 scarf。请按以下字段替换示例内容，不要添加 sprite。
+${JSON.stringify(starter)}`
+  return `${common}
+除上述字段外，必须提供 sprite 对象。不要用模板替代自定义点阵。以下是一个最小的格式示例，不要照抄图案：
+{"version":1,"name":"豆豆","idle":"你好呀","happy":"太棒了","focus":"陪你安静一会","sprite":{"palette":{"A":"#50362D","B":"#FFF0DE"},"frames":[["...AA...","..ABBA..",".ABBBBA.","ABBBBBBA","ABABBABA",".ABBBBA.","..ABBA..","...AA..."]]}}
+1. sprite.palette 的键只能是单个英文字母或数字，区分大小写，值为 #RRGGBB。用英文句点 . 表示透明，不要把它写入 palette。建议用 8 到 16 色，区分轮廓、亮面和暗面。
+2. sprite.frames 是帧数组。建议绘制 24×24 或 32×32 的正方形点阵，每帧为等宽字符串数组，宽高均须在 8 到 48 之间。人物居中，轮廓完整，四周留透明边距。
+3. 做 2 到 4 帧可循环的待机动作，例如眨眼、耳朵轻动或衣摆摆动。每帧约 0.36 秒，保持脚底、重心与画布固定，避免整体跳动。
+4. 输出前请用代码或逐行校验 JSON 可解析、各帧尺寸完全相同、每行字符数正确、无空帧、无空格、所有非透明字符都已在 palette 定义。如有错误先修复。`
 }
 
 // Two interchangeable heads share a body. The eyes and the tip of the tail
