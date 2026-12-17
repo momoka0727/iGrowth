@@ -119,8 +119,8 @@ function Journal({ data, error }: { data: Data; error: string }) {
   const sync = () => show('sync')
   return (
     <>
-      <main>
-        <header className="top">
+      <header className="top">
+        <div className="top-bar">
           <button className="brand" onClick={() => nav('今日')}>
             <Pixel name="seed" size={40} />
             iGrowth
@@ -136,7 +136,9 @@ function Journal({ data, error }: { data: Data; error: string }) {
           <button className="round settings" onClick={() => show('settings')} aria-label="设置">
             <Gear size={22} />
           </button>
-        </header>
+        </div>
+      </header>
+      <main>
         {error && <p role="alert">{error}</p>}
         {page === '今日' && (
           <>

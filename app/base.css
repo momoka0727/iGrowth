@@ -8,21 +8,28 @@
   --edge: #634738;
   --lift: #e5d2b3;
   --gap: 22px;
+  --bar-height: 88px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --header-height: calc(var(--bar-height) + var(--safe-top));
   --digital: 'Press Start 2P', monospace;
   --logo: 'Pixelify Sans', monospace;
   color-scheme: light;
+  scroll-padding-top: var(--header-height);
 }
 * {
   box-sizing: border-box;
 }
-body {
-  margin: 0;
-  color: var(--ink);
+body,
+.top {
   background-color: var(--cream);
   background-image:
     linear-gradient(#dda75b19 1px, transparent 1px),
     linear-gradient(90deg, #dda75b19 1px, transparent 1px);
   background-size: 24px 24px;
+}
+body {
+  margin: 0;
+  color: var(--ink);
   font:
     600 16px/1.45 'Nunito',
     'Avenir Next',
@@ -106,10 +113,14 @@ p[role='alert'] {
   padding: 9px;
   border-radius: 10px;
 }
-main {
+main,
+.top-bar {
   width: min(1040px, 93%);
-  margin: auto;
-  padding: env(safe-area-inset-top) 0 calc(122px + env(safe-area-inset-bottom));
+  max-width: calc(100% - 2 * max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+  margin-inline: auto;
+}
+main {
+  padding: var(--header-height) 0 calc(122px + env(safe-area-inset-bottom));
 }
 .loader {
   display: flex;
@@ -119,7 +130,7 @@ main {
   min-height: 80vh;
   font: 700 36px var(--logo);
 }
-.top,
+.top-bar,
 .row,
 .plain,
 .round,
@@ -136,7 +147,14 @@ main {
   gap: 8px;
 }
 .top {
-  height: 88px;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 4;
+  padding-top: var(--safe-top);
+  box-shadow: 0 1px 0 #896b5033;
+}
+.top-bar {
+  height: var(--bar-height);
   gap: 17px;
 }
 .brand {
@@ -483,12 +501,17 @@ summary {
   }
 }
 @media (max-width: 760px) {
-  main {
+  :root {
+    --bar-height: 70px;
+  }
+  main,
+  .top-bar {
     width: min(calc(100% - 30px), 580px);
+  }
+  main {
     padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
-  .top {
-    height: 70px;
+  .top-bar {
     gap: 10px;
   }
   .top .today {
@@ -572,7 +595,7 @@ summary {
   .brand svg {
     width: 25px;
   }
-  .top {
+  .top-bar {
     gap: 7px;
   }
   .card {
@@ -604,7 +627,7 @@ summary {
   }
 }
 @media (max-width: 343px) {
-  .top {
+  .top-bar {
     gap: 5px;
   }
   .brand {

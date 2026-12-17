@@ -794,9 +794,6 @@ em {
   }
 }
 @media (min-width: 761px) and (max-height: 885px) {
-  .top {
-    height: 72px;
-  }
   .banner {
     height: clamp(190px, 26vh, 229px);
     background-size: 100% 117%;
@@ -841,12 +838,13 @@ em {
     font-size: 38px;
   }
   :root {
+    --bar-height: 72px;
     --gap: 18px;
   }
 }
 @media (min-width: 761px) and (max-height: 744px) {
-  .top {
-    height: 64px;
+  :root {
+    --bar-height: 64px;
   }
   .dashboard .card {
     padding-top: 13px;
