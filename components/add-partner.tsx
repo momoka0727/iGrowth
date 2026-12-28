@@ -2,19 +2,25 @@ import { useMemo, useRef, useState } from 'react'
 import { Check, Copy, FileUp } from 'lucide-react'
 import { readText } from '@/lib/files'
 import { makePrompt, petSchema, type Pet, type PromptMode } from '@/lib/pets'
-import { change, waitForWrites } from '@/lib/store'
+import { waitForWrites } from '@/lib/store'
 import { Pixel, Sprite } from './art'
 import { Dialog } from './dialog'
 
-export function AddPartner({ close }: { close: () => void }) {
+export function AddPartner({
+  close,
+  homeFull,
+  onImport,
+}: {
+  close: () => void
+  homeFull: boolean
+  onImport: (pet: Pet) => void
+}) {
   const [importing, setImporting] = useState(false)
   const [saving, setSaving] = useState(false)
   async function save(pet: Pet) {
     if (saving) return
     setSaving(true)
-    change((d) =>
-      d.pets.length >= 5 ? d : { ...d, pets: [...d.pets, pet], active: d.pets.length },
-    )
+    onImport(pet)
     await waitForWrites()
     close()
   }
@@ -33,7 +39,7 @@ export function AddPartner({ close }: { close: () => void }) {
           <PromptBuilder next={() => setImporting(true)} />
         </div>
         <div hidden={!importing}>
-          <ImportPet save={save} />
+          <ImportPet save={save} homeFull={homeFull} />
         </div>
       </div>
     </Dialog>
@@ -117,7 +123,7 @@ function PromptBuilder({ next }: { next: () => void }) {
   )
 }
 
-function ImportPet({ save }: { save: (pet: Pet) => void }) {
+function ImportPet({ save, homeFull }: { save: (pet: Pet) => void; homeFull: boolean }) {
   const [source, enter] = useState('')
   const [error, fail] = useState('')
   const pet = useMemo(() => {
@@ -183,7 +189,7 @@ function ImportPet({ save }: { save: (pet: Pet) => void }) {
             {pet.idle}
           </div>
           <button className="btn yellow" onClick={() => save(pet)}>
-            确认导入并切换
+            {homeFull ? '仅导入小屋（首页已满）' : '导入并加入首页'}
           </button>
         </>
       )}

@@ -105,7 +105,7 @@ function Journal({ data, error }: { data: Data; error: string }) {
       }))
       if (!task.done) {
         celebrate((n) => n + 1)
-        say(data.pets[data.active].happy)
+        say(data.pets[data.homePets[0]].happy)
       }
     },
   }
