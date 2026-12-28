@@ -19,13 +19,20 @@
 * {
   box-sizing: border-box;
 }
-body,
+body::before,
 .top {
   background-color: var(--cream);
   background-image:
     linear-gradient(#dda75b19 1px, transparent 1px),
     linear-gradient(90deg, #dda75b19 1px, transparent 1px);
   background-size: 24px 24px;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
 body {
   margin: 0;
@@ -151,7 +158,6 @@ main {
   inset: 0 0 auto;
   z-index: 4;
   padding-top: var(--safe-top);
-  box-shadow: 0 1px 0 #896b5033;
 }
 .top-bar {
   height: var(--bar-height);
@@ -236,7 +242,7 @@ main {
 }
 .btn:not(:disabled):active,
 .round:active,
-.pet-pick:active {
+.pet-toggle:not(:disabled):active {
   translate: 0 3px;
   box-shadow: none;
 }

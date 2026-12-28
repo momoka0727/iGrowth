@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Check, Plus, Play, ChevronRight, Pencil, CalendarDays } from 'lucide-react'
+import { backgroundStyle } from '@/lib/backgrounds'
 import { categories, schedule, removeTask, type Data, type Task } from '@/lib/model'
 import { dateLabel, daysBetween, dateAt, timeLabel, weekday, shift } from '@/lib/date'
 import { change } from '@/lib/store'
@@ -18,12 +19,13 @@ export function Banner({
   cheer: number
 }) {
   const { goal } = data
-  const pet = data.pets[data.active]
   const days = goal ? daysBetween(today, goal.day) : 0
-  const [pats, pat] = useState(0)
-  const lines = [pet.idle, pet.happy, '摸摸头，充满能量！', pet.name + '在这里！']
   return (
-    <section className="banner">
+    <section
+      className="banner"
+      data-background={data.background}
+      style={backgroundStyle(data.background)}
+    >
       <button className="goal" onClick={edit} aria-label="编辑倒计时">
         <span className="goal-title">
           <Pixel name="flag" size={27} />
@@ -54,27 +56,46 @@ export function Banner({
           </span>
         )}
       </button>
-      <button
-        key={cheer}
-        className={'hero-pet' + (cheer ? ' cheer' : '')}
-        onClick={() => pat((v) => v + 1)}
-        aria-label={'和' + pet.name + '互动'}
-      >
-        <span className="speech">
-          {data.timer?.started
-            ? pet.focus
-            : cheer && pats === 0
-              ? pet.happy
-              : lines[pats % lines.length]}
-          <Pixel name="heart" size={17} />
-        </span>
-        <span key={pats} className={pats ? 'jump' : ''}>
-          <Sprite pet={pet} />
-        </span>
-        <Pixel className="sparkle s1" name="shine" size={20} />
-        <Pixel className="sparkle s2" name="shine" size={14} />
-      </button>
+      <HomePets key={cheer + '-' + data.homePets.join('-')} data={data} cheer={cheer} />
     </section>
+  )
+}
+
+function HomePets({ data, cheer }: { data: Data; cheer: number }) {
+  const { homePets, pets, timer } = data
+  const [speaker, speak] = useState(0)
+  const [pats, pat] = useState(() => homePets.map(() => 0))
+  const pet = pets[homePets[speaker]]
+  const lines = [pet.idle, pet.happy, '摸摸头，充满能量！', pet.name + '在这里！']
+  const line = lines[(pats[speaker] + (cheer ? 1 : 0)) % lines.length]
+  return (
+    <div className={'hero-pets' + (homePets.length > 1 ? ' group' : '')}>
+      <span
+        className="speech"
+        aria-live="polite"
+        style={{ '--pointer': ((speaker + 0.5) / homePets.length) * 100 + '%' } as CSSProperties}
+      >
+        {timer?.started ? pet.focus : line}
+        <Pixel name="heart" size={17} />
+      </span>
+      {homePets.map((index, i) => (
+        <button
+          key={index}
+          className="hero-pet"
+          onClick={() => {
+            speak(i)
+            pat((counts) => counts.map((n, j) => (i === j ? n + 1 : n)))
+          }}
+          aria-label={'和' + pets[index].name + '互动'}
+        >
+          <span key={pats[i]} className={pats[i] || cheer ? 'jump' : ''}>
+            <Sprite pet={pets[index]} />
+          </span>
+        </button>
+      ))}
+      <Pixel className="sparkle s1" name="shine" size={20} />
+      <Pixel className="sparkle s2" name="shine" size={14} />
+    </div>
   )
 }
 

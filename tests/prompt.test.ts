@@ -38,6 +38,6 @@ test('both single-frame companions from earlier versions and animated ones survi
   const animated = promptExample('image')
   const { palette, frames } = animated.sprite!
   const single = { ...animated, name: '小芽', sprite: { palette, frames: [frames[0]] } }
-  const journal = { ...initialData('2026-12-18'), pets: [single, animated], active: 0 }
+  const journal = { ...initialData('2026-12-18'), pets: [single, animated], homePets: [0, 1] }
   assert.deepEqual(dataSchema.parse(JSON.parse(JSON.stringify(journal))), journal)
 })

@@ -85,7 +85,7 @@ export function FocusCard({
   expanded = false,
   tasks,
 }: FocusProps & { expanded?: boolean }) {
-  const pet = data.pets[data.active]
+  const pet = data.pets[data.homePets[0]]
   const { timer } = data
   const [choice, choose] = useState('')
   const linked = tasks.find((t) => t.id === choice)

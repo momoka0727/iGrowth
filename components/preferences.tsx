@@ -1,10 +1,19 @@
 import { useState } from 'react'
-import { CalendarSync, Download, Upload, ChevronRight, Trash2, RefreshCw } from 'lucide-react'
+import {
+  CalendarSync,
+  Download,
+  Upload,
+  ChevronRight,
+  ImageIcon,
+  Trash2,
+  RefreshCw,
+} from 'lucide-react'
 import { dataSchema, type Data, clearSamples } from '@/lib/model'
 import { localDay } from '@/lib/date'
 import { download, readText, json } from '@/lib/files'
 import { change } from '@/lib/store'
 import { Confirm, Dialog } from './dialog'
+import { BackgroundDialog } from './background-dialog'
 import type { useUpdates } from './use-updates'
 
 export type SettingsProps = { data: Data; close: () => void; say: (text: string) => void }
@@ -16,6 +25,7 @@ type Props = SettingsProps & {
 
 export function Preferences({ data, close, sync, say, updates, saveError }: Props) {
   const [backup, setBackup] = useState<Data>()
+  const [pickingBackground, pickBackground] = useState(false)
   const [error, fail] = useState('')
   const [clear, request] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -35,6 +45,7 @@ export function Preferences({ data, close, sync, say, updates, saveError }: Prop
     ready: pending,
     reload: pending,
   }
+  if (pickingBackground) return <BackgroundDialog data={data} close={() => pickBackground(false)} />
   if (backup)
     return (
       <Confirm
@@ -65,6 +76,11 @@ export function Preferences({ data, close, sync, say, updates, saveError }: Prop
   return (
     <Dialog title="设置" close={close} allowUpdate={!importing}>
       <div className="stack">
+        <button className="btn" onClick={() => pickBackground(true)}>
+          <ImageIcon size={20} />
+          伙伴背景
+          <ChevronRight size={16} />
+        </button>
         <button className="btn" onClick={sync}>
           <CalendarSync size={20} />
           系统日历同步

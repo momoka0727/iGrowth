@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { petSchema, starter, bunny } from './pets'
+import { backgroundIds } from './backgrounds'
+import { petSchema, starter, bunny, type Pet } from './pets'
 import { localDay, shift } from './date'
 
 export const categories = ['学习', '工作', '运动', '生活', '阅读'] as const
@@ -38,18 +39,35 @@ const sessionSchema = z.object({
 })
 const unique = (xs: { id: string }[]) => new Set(xs.map((t) => t.id)).size === xs.length
 
+export const MAX_PETS = 10
+export const MAX_HOME_PETS = 3
+const petIndex = z.number().int().nonnegative()
+const journal = z.object({
+  goal: z.object({ title: title.max(36), day, sample: z.boolean().optional() }).nullable(),
+  tasks: z.array(taskSchema).refine(unique),
+  pets: z.array(petSchema).min(1).max(MAX_PETS),
+  background: z.enum(backgroundIds).default('meadow'),
+  sessions: z.array(sessionSchema).refine(unique),
+  minutes: z.number().int().min(1).max(120),
+  timer: timerSchema.nullable(),
+})
 export const dataSchema = z
-  .object({
-    version: z.literal(1),
-    goal: z.object({ title: title.max(36), day, sample: z.boolean().optional() }).nullable(),
-    tasks: z.array(taskSchema).refine(unique),
-    pets: z.array(petSchema).min(1).max(5),
-    active: z.number().int().min(0).max(4),
-    sessions: z.array(sessionSchema).refine(unique),
-    minutes: z.number().int().min(1).max(120),
-    timer: timerSchema.nullable(),
+  .discriminatedUnion('version', [
+    journal.extend({ version: z.literal(1), active: petIndex }),
+    journal.extend({
+      version: z.literal(2),
+      homePets: z.array(petIndex).min(1).max(MAX_HOME_PETS),
+    }),
+  ])
+  .transform((data) => {
+    if (data.version === 2) return data
+    const { active, ...rest } = data
+    return { ...rest, version: 2 as const, homePets: [active] }
   })
-  .refine((data) => data.active < data.pets.length)
+  .refine(
+    ({ pets, homePets }) =>
+      homePets.every((i) => i < pets.length) && new Set(homePets).size === homePets.length,
+  )
 export type Data = z.infer<typeof dataSchema>
 export type Task = z.infer<typeof taskSchema>
 export type Timer = z.infer<typeof timerSchema>
@@ -64,7 +82,7 @@ export function initialData(today = localDay()): Data {
     ['阅读《小王子》', '20:00', 30, '阅读'],
   ]
   return {
-    version: 1,
+    version: 2,
     goal: { title: '日本旅行', day: shift(today, 36), sample: true },
     tasks: examples.map(([title, start, minutes, category], i) => ({
       id: crypto.randomUUID(),
@@ -77,12 +95,41 @@ export function initialData(today = localDay()): Data {
       sample: true,
     })),
     pets: [starter, bunny],
-    active: 0,
+    background: 'meadow',
+    homePets: [0],
     minutes: 25,
     timer: null,
     sessions: [
       { id: crypto.randomUUID(), day: today, title: '日语单词复习', seconds: 1800, sample: true },
     ],
+  }
+}
+export function addPet(data: Data, pet: Pet): Data {
+  const { pets, homePets } = data
+  if (pets.length >= MAX_PETS) return data
+  return {
+    ...data,
+    pets: [...pets, pet],
+    homePets: homePets.length < MAX_HOME_PETS ? [...homePets, pets.length] : homePets,
+  }
+}
+export function toggleHomePet(data: Data, index: number): Data {
+  const { pets, homePets } = data
+  if (!pets[index]) return data
+  if (homePets.includes(index)) {
+    if (homePets.length === 1) return data
+    return { ...data, homePets: homePets.filter((i) => i !== index) }
+  }
+  if (homePets.length >= MAX_HOME_PETS) return data
+  return { ...data, homePets: [...homePets, index] }
+}
+export function removePet(data: Data, index: number): Data {
+  if (data.pets.length === 1 || !data.pets[index]) return data
+  const homePets = data.homePets.filter((i) => i !== index).map((i) => (i > index ? i - 1 : i))
+  return {
+    ...data,
+    pets: data.pets.filter((_, i) => i !== index),
+    homePets: homePets.length ? homePets : [0],
   }
 }
 export function clearSamples(data: Data): Data {
